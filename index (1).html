@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Road to OKC</title>
+<meta name="claude:search" content="Half marathon training tracker with a 19-week plan, workout log, knee pain check and progress charts. Dark running log for a 1:45 goal at the OKC Memorial half.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* layout: countdown header, five tabs, one column */
+:root{color-scheme:dark;--bg:#0f161e;--card:#17212c;--line:#2a3948;--fg:#e9eef3;--mute:#96a6b6;--easy:#1f9e89;--hard:#c98500;--bad:#e5676b;--plan:#3a4b5d;
+--disp:'Barlow Condensed',Impact,sans-serif;--body:Inter,system-ui,sans-serif}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body)}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:2.4rem}h2{font-size:1.5rem;margin:24px 0 10px}h3{font-size:1.2rem}
+p{margin:6px 0}.mute{color:var(--mute);font-size:.86rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px}
+.stat b{display:block;font:700 1.9rem var(--disp);font-variant-numeric:tabular-nums}
+nav{display:flex;gap:2px;margin:18px 0 6px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav a{color:var(--mute);text-decoration:none;padding:10px 12px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav a[aria-current=page]{color:var(--fg);border-color:var(--easy)}
+.stack{display:flex;flex-direction:column;gap:8px}
+.day{display:flex;gap:10px;align-items:flex-start}.day.now{border-color:var(--easy)}
+.day input{width:22px;height:22px;accent-color:var(--easy);flex:none;margin-top:2px}
+.day>div{min-width:0}.day b{font-family:var(--disp);font-size:1.15rem}
+.gate{border-left:6px solid var(--mute)}.gate.g{border-left-color:var(--easy)}.gate.a{border-left-color:var(--hard)}.gate.r{border-left-color:var(--bad);background:#2b1c22}
+button,select,input,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:8px 10px}
+button{cursor:pointer;font-weight:600}button.go{background:var(--easy);border-color:var(--easy);color:#06120f}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--mute);min-width:0}
+label input,label select,label textarea{width:100%;box-sizing:border-box;font-size:16px}
+.full{grid-column:1/-1}label.check{flex-direction:row;align-items:center;gap:8px;color:var(--fg)}label.check input{width:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.now{background:#1d3038}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mute);font:11px var(--body)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 5px 0 12px}
+ul{padding-left:18px;margin:6px 0}
+@media(max-width:430px){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Road to OKC</h1>
+<p class="mute">OKC Memorial Half Marathon · Sunday, April 25, 2027 · goal 1:45 (8:01 per mile)</p>
+<div class="stats">
+<div class="stat"><b id="days">–</b><span class="mute">days to race</span></div>
+<div class="stat"><b id="wk">–</b><span class="mute" id="phase">of 19 weeks</span></div>
+<div class="stat"><b id="mi">–</b><span class="mute">miles run this week</span></div>
+</div>
+</header>
+<nav id="nav"><a href="#week">Week</a><a href="#log">Log</a><a href="#progress">Progress</a><a href="#plan">Full plan</a><a href="#rules">Strength</a></nav>
+<p class="mute" id="status" role="status">Connecting to your saved log…</p>
+
+<section id="v-week">
+<div class="card gate" id="gate"></div>
+<div class="row" style="margin:20px 0 10px"><button id="prev">← Previous</button><h2 id="wtitle" style="margin:0;font-size:1.2rem"></h2><button id="next">Next →</button></div>
+<p class="mute" id="wsum"></p>
+<div class="stack" id="dayList"></div>
+</section>
+
+<section id="v-log" hidden>
+<h2>Log a workout</h2>
+<form id="f" class="card">
+<label>Date<input type="date" id="date" required></label>
+<label>Type<select id="type"><option value="run">Run</option><option value="bike">Bike</option><option value="swim">Swim</option><option value="lift">Lift</option></select></label>
+<label>Distance (miles)<input id="miles" type="number" step="0.01" min="0" inputmode="decimal"></label>
+<label>Time (minutes)<input id="min" type="number" step="0.1" min="0" inputmode="decimal" required></label>
+<label>Average heart rate<input id="hr" type="number" min="40" max="230" inputmode="numeric"></label>
+<label>Hard minutes (above zone 2)<input id="hard" type="number" min="0" step="0.5" inputmode="decimal" value="0"></label>
+<label>Worst knee pain during, 0–10<input id="pain" type="number" min="0" max="10" inputmode="numeric" required></label>
+<label>Next morning<select id="morning"><option value="">Not checked yet</option><option value="ok">Back to normal</option><option value="worse">Still worse</option></select></label>
+<label class="full check"><input type="checkbox" id="bone"> Pain on a bone (one tender spot, foot, ankle or around the knee), swelling, or limping</label>
+<label class="full">Notes<textarea id="notes" rows="2" placeholder="Shoes, surface, sleep, how it felt"></textarea></label>
+<button class="go full" type="submit" id="save" disabled>Save workout</button>
+</form>
+<h2>Backup</h2>
+<p class="mute">Your log is saved in this browser on this device only. Download a backup every week or two, and use it to move your log to another device.</p>
+<div class="row" style="justify-content:flex-start"><button id="export">Download backup</button><label>Restore from backup<input type="file" id="import" accept=".json"></label></div>
+<h2>History</h2>
+<div class="stack" id="hist"></div>
+</section>
+
+<section id="v-progress" hidden>
+<h2>Weekly run miles</h2>
+<p class="mute key">Planned<i style="background:var(--plan)"></i> Logged<i style="background:var(--easy)"></i></p>
+<div class="card" id="c-miles"></div>
+<h2>Easy and hard time</h2>
+<p class="mute" id="split"></p>
+<div class="card" id="c-split"></div>
+<h2>Knee pain on runs</h2>
+<p class="mute">The dashed line is your limit of 3 out of 10.</p>
+<div class="card" id="c-pain"></div>
+<h2>Easy run pace</h2>
+<p class="mute">Runs with no hard minutes. Higher is faster. Getting faster at the same heart rate means your aerobic fitness is building.</p>
+<div class="card" id="c-pace"></div>
+<p class="mute" id="readout">Tap a bar or dot for its numbers.</p>
+</section>
+
+<section id="v-plan" hidden>
+<h2>All 19 weeks</h2>
+<div class="scroll"><table id="ptable"></table></div>
+</section>
+
+<section id="v-rules" hidden>
+<h2>Heart rate zones</h2>
+<div class="card">
+<p>Until you test, run easy days at a pace where you can talk in full sentences. A provisional cap of 155 bpm is a guess to start with, so trust the talk test over it.</p>
+<p>In week 7, if your knees and a clinician allow, warm up and then run 30 minutes as hard as you can hold evenly. Your average heart rate over the last 20 minutes is your threshold heart rate. Enter it here. Retest in week 15.</p>
+<label>Threshold heart rate (bpm)<input id="lthr" type="number" min="120" max="220" inputmode="numeric"></label>
+<p id="zones"></p>
+</div>
+<h2>Running and pain</h2>
+<div class="card"><ul>
+<li>Tendon ache up to 3/10 during a run is the limit, and it should be back to normal by the next morning.</li>
+<li>Over that: repeat the week instead of moving up, drop the hard session, and swap a run for the bike.</li>
+<li>Bone pain, swelling, limping, or pain at rest or at night: stop running and get seen within a few days. The 3/10 rule does not apply to bone.</li>
+<li>Missed a week? Go back one week. Never cram missed miles.</li>
+<li>Busy week: keep the long run, one other run and one lower body lift. Drop the rest.</li>
+</ul><p class="mute">General training guidance, not a diagnosis or a rehab prescription. A sports medicine doctor or physical therapist should check these exercises and override anything here.</p></div>
+<h2>Strength</h2>
+<p class="mute">Lower body moves are slow: 3 seconds down, 3 seconds up. Leave 2 or 3 reps in the tank in weeks 1–6. Skip anything that goes past 3/10.</p>
+<div class="scroll"><table>
+<tr><th>Lower A (Tuesday)</th><th>Lower B (Friday)</th><th>Upper (Mon, Thu)</th></tr>
+<tr><td>Spanish squat hold 5×45 s</td><td>Spanish squat hold 5×45 s</td><td>Bench or push-up 3×8–12</td></tr>
+<tr><td>Leg press</td><td>Split squat</td><td>Pull-up or pulldown 3×8–12</td></tr>
+<tr><td>Romanian deadlift</td><td>Hip thrust</td><td>Overhead press 3×8–12</td></tr>
+<tr><td>Standing calf raise 4×10</td><td>Bent-knee calf raise 4×12</td><td>Row 3×8–12</td></tr>
+<tr><td>Tibialis raise 3×15</td><td>Side-lying hip raise 3×12</td><td>Plank and side plank</td></tr>
+<tr><td>Short-foot drill 3×10</td><td>Single-leg balance 3×30 s</td><td>Arms as you like</td></tr>
+</table></div>
+<p class="mute">Main leg lifts: weeks 1–6, 4×12–15 · weeks 7–11, 4×8–10 · weeks 12–16, 4×6–8 · weeks 17–18, 3×6 · race week, one light session early.</p>
+</section>
+</div>
+<script>
+const START=Date.UTC(2026,11,14),RACE=Date.UTC(2027,3,25),DAY=864e5;
+// [run miles, long, Tuesday miles, hard minutes, Tuesday session, long run note]
+const W=[
+[6,3,1.5,0,"Easy. Run/walk is fine",""],[7,3,2,0,"Easy",""],[8,3.5,2,0,"Easy",""],[6,3,1.5,0,"Easy (lighter week)",""],
+[9,4,2.5,1,"Easy + 4×15 s relaxed strides",""],[10,4.5,3,1,"Easy + 4×15 s strides",""],
+[11,5,3,6,"6×1 min comfortably hard. Or the 30 min threshold test if cleared",""],[12,5.5,3.5,15,"3×5 min at threshold, 2 min jog",""],
+[13,6,4,20,"4×5 min at threshold, 2 min jog",""],[10,5,2.5,3,"6×30 s strides (lighter week)",""],[14,7,4,24,"3×8 min at threshold, 2 min jog",""],
+[15,7.5,4.5,30,"3×10 min at threshold, 2 min jog",""],[16,8,5,20,"6×800 m at 7:35/mi, 2 min jog",""],[17,9,5,36,"2×10 min at threshold","Last 2 miles at 8:00 pace"],
+[13,7,4.5,20,"Retest: 30 min threshold test (lighter week)",""],[18,10,5.5,32,"2×2 miles at 8:00 pace",""],
+[19,11,5.5,27,"6×30 s strides","Last 3 miles at 8:00 pace"],[14,8,4.5,24,"3×1 mile at 8:00 pace",""],
+[18.1,13.1,3,16,"2×1 mile at 8:00 pace",""]];
+const phaseOf=i=>i<6?"Tendons and base":i<11?"Aerobic build":i<16?"Threshold":"Race specific and taper";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const n=new Date(),TODAY=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());
+const weekIdx=t=>Math.floor((t-START)/(7*DAY));
+const CUR=Math.min(18,Math.max(0,weekIdx(TODAY)));
+let view=CUR,logs=[],checks={},lthr=null,db=null;
+const num=x=>Number.isFinite(+x)?+x:0;
+const fmt=x=>String(Math.round(x*10)/10);
+
+function days(i){
+ const [tot,long,q,,sess,ln]=W[i],easy=Math.round((tot-long-q)*10)/10,x=i<6?[40,20]:[45,25],race=i==18;
+ return [
+  ["Mon","Upper body","Upper session. Optional 20 min easy spin."],
+  ["Tue",`Run ${q} mi + Lower A`,`${sess}. Lift at least 6 hours apart from the run if you can.`],
+  ["Wed",`Bike or swim ${race?30:x[0]} min`,"Zone 2. Core and feet work."],
+  ["Thu",`Easy run ${easy} mi`+(race?"":" + Upper"),"Zone 2 only."],
+  ["Fri",race?"Rest":"Lower B",race?"Feet up.":`Then ${x[1]} min easy spin if you have time.`],
+  ["Sat",race?"Rest or 15 min walk":`Long run ${long} mi`,race?"Lay out race gear.":`Zone 2. ${ln||"Walk breaks are fine."}`],
+  ["Sun",race?"Race day: 13.1 mi":"Rest",race?"Start around 8:10 pace for 3 miles, then settle at 8:00. Adjust the goal if training said otherwise.":"Full rest, or a walk."]];
+}
+const inWeek=i=>logs.filter(l=>weekIdx(Date.parse(l.date))===i);
+const runMiles=i=>inWeek(i).filter(l=>l.type=="run").reduce((a,l)=>a+num(l.miles),0);
+
+function gate(){
+ const recent=logs.filter(l=>TODAY-Date.parse(l.date)<=14*DAY);
+ const runs=recent.filter(l=>l.type=="run").sort((a,b)=>a.date<b.date?1:-1);
+ let c="",h="Knee check",t="Log pain after each run and this tells you whether to move up. Get your knees and feet looked at before the miles climb.";
+ if(recent.some(l=>l.bone)){c="r";h="Stop running and get seen";t="You logged bone pain, swelling or limping in the last 14 days. See a sports medicine doctor before your next run."}
+ else if(runs.slice(0,3).some(l=>num(l.pain)>3||l.morning=="worse")){c="a";h="Hold, don't move up";t="A recent run went over your limit. Repeat last week's miles, skip the hard session and use the bike."}
+ else if(runs.length){c="g";h="Within your limit";t="Recent runs stayed at 3/10 or less. Follow the plan and check again tomorrow morning."}
+ $("gate").className="card gate "+c;$("gate").innerHTML=`<h3>${h}</h3><p>${t}</p>`;
+}
+function renderWeek(){
+ const i=view,a=START+i*7*DAY,d=new Date(a).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
+ $("wtitle").textContent=`Week ${i+1} · ${d}`;
+ $("wsum").textContent=`${phaseOf(i)} · ${W[i][0]} run miles planned · ${fmt(runMiles(i))} logged`;
+ $("prev").disabled=i==0;$("next").disabled=i==18;
+ $("dayList").innerHTML=days(i).map((x,k)=>{const date=iso(a+k*DAY);return `<label class="card day ${a+k*DAY==TODAY?"now":""}" style="flex-direction:row;color:var(--fg);font-size:.95rem"><input type="checkbox" data-d="${date}" ${checks[date]?"checked":""} ${db?"":"disabled"} aria-label="Done"><div><b>${x[0]} · ${esc(x[1])}</b><div class="mute">${esc(x[2])}</div></div></label>`}).join("");
+}
+function renderHist(){
+ const s=[...logs].sort((a,b)=>a.date<b.date?1:-1);
+ $("hist").innerHTML=s.length?s.slice(0,60).map(l=>{const pace=l.type=="run"&&num(l.miles)?` · ${mmss(num(l.min)/l.miles)}/mi`:"";return `<div class="card"><div class="row"><b>${esc(l.date)} · ${esc(l.type)}</b><button data-del="${esc(l.id)}">Delete</button></div><p>${num(l.miles)?num(l.miles)+" mi · ":""}${num(l.min)} min${pace}${l.hr?" · "+num(l.hr)+" bpm":""} · pain ${num(l.pain)}/10${l.bone?" · bone/swelling flag":""}</p>${l.notes?`<p class="mute">${esc(l.notes)}</p>`:""}${l.morning?`<p class="mute">Next morning: ${l.morning=="ok"?"back to normal":"still worse"}</p>`:`<p class="row" style="justify-content:flex-start"><span class="mute">Next morning?</span><button data-m="ok" data-id="${esc(l.id)}">Normal</button><button data-m="worse" data-id="${esc(l.id)}">Worse</button></p>`}</div>`}).join(""):'<p class="mute">Nothing logged yet. Your workouts will show up here.</p>';
+}
+function mmss(m){const s=Math.round(m*60);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+const svg=(b,label)=>`<svg viewBox="0 0 600 190" role="img" aria-label="${label}">${b}</svg>`;
+const grid=(max,f)=>[0,.5,1].map(p=>{const y=160-p*140;return `<line x1="40" x2="595" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="34" y="${y+4}" text-anchor="end">${f(p*max)}</text>`}).join("");
+const xlab=()=>[1,5,10,15,19].map(w=>`<text x="${40+(w-.5)*29}" y="178" text-anchor="middle">wk ${w}</text>`).join("");
+const tip=t=>`data-tip="${esc(t)}"><title>${esc(t)}</title>`;
+function charts(){
+ const act=W.map((_,i)=>runMiles(i)),max=Math.max(20,...act);
+ const bar=(x,w,v,m,c)=>`<rect x="${x}" y="${160-v/m*140}" width="${w}" height="${v/m*140}" rx="2" fill="${c}"/>`;
+ $("c-miles").innerHTML=svg(grid(max,fmt)+xlab()+W.map((w,i)=>{const x=40+i*29;return `<g ${tip(`Week ${i+1}: ${fmt(act[i])} of ${w[0]} mi`)}<rect x="${x}" y="10" width="29" height="150" fill="transparent"/>${bar(x+4,21,w[0],max,"var(--plan)")}${bar(x+9,11,act[i],max,"var(--easy)")}</g>`}).join(""),"Planned and logged run miles by week");
+ const cardio=logs.filter(l=>l.type!="lift");
+ const tm=W.map((_,i)=>{const s=inWeek(i).filter(l=>l.type!="lift"),t=s.reduce((a,l)=>a+num(l.min),0),h=s.reduce((a,l)=>a+Math.min(num(l.hard),num(l.min)),0);return [t,h]});
+ const T=cardio.reduce((a,l)=>a+num(l.min),0),H=cardio.reduce((a,l)=>a+Math.min(num(l.hard),num(l.min)),0);
+ $("split").innerHTML=(T?`So far: ${Math.round(100-100*H/T)}% easy, ${Math.round(100*H/T)}% hard. `:"")+'Keep hard at 20% or less.<span class="key"><i style="background:var(--easy)"></i>Easy<i style="background:var(--hard)"></i>Hard</span>';
+ $("c-split").innerHTML=svg(grid(100,v=>v+"%")+xlab()+tm.map(([t,h],i)=>{if(!t)return"";const x=45+i*29,p=h/t*140;return `<g ${tip(`Week ${i+1}: ${Math.round(100*h/t)}% hard of ${Math.round(t)} min`)}<rect x="${x}" y="20" width="19" height="${Math.max(0,140-p-(h?2:0))}" fill="var(--easy)"/><rect x="${x}" y="${160-p}" width="19" height="${p}" fill="var(--hard)"/></g>`}).join("")+`<line x1="40" x2="595" y1="132" y2="132" stroke="var(--fg)" stroke-dasharray="4 4"/>`,"Easy and hard training time by week");
+ const x=d=>40+Math.min(1,Math.max(0,(Date.parse(d)-START)/(RACE-START)))*550;
+ const runs=logs.filter(l=>l.type=="run").sort((a,b)=>a.date<b.date?-1:1);
+ const dot=(cx,cy,t)=>`<g ${tip(t)}<circle cx="${cx}" cy="${cy}" r="10" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--easy)" stroke="var(--card)" stroke-width="2"/></g>`;
+ const empty='<p class="mute">Log a run to start this chart.</p>';
+ $("c-pain").innerHTML=runs.length?svg(grid(10,v=>v)+xlab()+`<line x1="40" x2="595" y1="118" y2="118" stroke="var(--hard)" stroke-dasharray="5 4"/>`+runs.map(l=>dot(x(l.date),160-num(l.pain)*14,`${l.date}: pain ${num(l.pain)}/10`)).join(""),"Knee pain per run"):empty;
+ const ez=runs.filter(l=>num(l.miles)>0&&num(l.min)>0&&!num(l.hard)).map(l=>({...l,p:l.min/l.miles}));
+ if(!ez.length){$("c-pace").innerHTML=empty;return}
+ const lo=Math.min(...ez.map(l=>l.p))-.5,hi=Math.max(...ez.map(l=>l.p))+.5;
+ $("c-pace").innerHTML=svg(grid(1,v=>mmss(hi-v*(hi-lo)))+xlab()+ez.map(l=>dot(x(l.date),160-(hi-l.p)/(hi-lo)*140,`${l.date}: ${mmss(l.p)}/mi${l.hr?" at "+num(l.hr)+" bpm":""}`)).join(""),"Easy run pace over time");
+}
+function zones(){
+ $("zones").innerHTML=lthr?`<b>Easy (zone 2):</b> ${Math.round(lthr*.85)}–${Math.round(lthr*.89)} bpm. Going slower and lower is fine.<br><b>Threshold work:</b> ${Math.round(lthr*.95)}–${Math.round(lthr)} bpm.`:'<span class="mute">Your zones appear once you enter a test result.</span>';
+}
+function render(){
+ $("days").textContent=Math.max(0,Math.round((RACE-TODAY)/DAY));
+ $("wk").textContent="Wk "+(CUR+1);$("phase").textContent=phaseOf(CUR);
+ $("mi").textContent=fmt(runMiles(CUR))+" / "+W[CUR][0];
+ gate();renderWeek();renderHist();charts();zones();
+}
+$("ptable").innerHTML="<tr><th>Week</th><th>Miles</th><th>Long</th><th>Tuesday session</th></tr>"+W.map((w,i)=>`<tr class="${i==CUR?"now":""}"><td>${i+1}<div class="mute">${iso(START+i*7*DAY).slice(5)}</div></td><td>${w[0]}</td><td>${w[1]}</td><td>${w[4]}${w[5]?". Long run: "+w[5].toLowerCase():""}</td></tr>`).join("");
+function route(){
+ const h=["week","log","progress","plan","rules"].includes(location.hash.slice(1))?location.hash.slice(1):"week";
+ document.querySelectorAll("section").forEach(s=>s.hidden=s.id!="v-"+h);
+ document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",false)||(a.hash=="#"+h&&a.setAttribute("aria-current","page")));
+}
+addEventListener("hashchange",route);route();
+$("prev").onclick=()=>{view--;renderWeek()};$("next").onclick=()=>{view++;renderWeek()};
+$("date").value=iso(TODAY);
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tip]");if(t)$("readout").textContent=t.dataset.tip});
+render();
+const fail=()=>$("status").textContent="That didn't save. Check your connection and try again.";
+$("dayList").addEventListener("change",e=>{const d=e.target.dataset.d;if(!d||!db)return;e.target.disabled=true;db.doc("checks/"+d).set({done:e.target.checked}).catch(fail).finally(()=>e.target.disabled=false)});
+$("hist").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!db)return;
+ if(b.dataset.m){db.doc("logs/"+b.dataset.id).update({morning:b.dataset.m}).catch(fail);return}
+ if(b.dataset.del){if(b.textContent!="Tap again to delete"){b.textContent="Tap again to delete";return}db.doc("logs/"+b.dataset.del).delete().catch(fail)}});
+$("f").addEventListener("submit",e=>{e.preventDefault();if(!db)return;
+ const v=id=>$(id).value,entry={date:v("date"),type:v("type"),miles:num(v("miles")),min:num(v("min")),hr:num(v("hr")),hard:num(v("hard")),pain:num(v("pain")),morning:v("morning"),bone:$("bone").checked,notes:v("notes").slice(0,500)};
+ $("save").disabled=true;
+ db.collection("logs").add(entry).then(()=>{$("f").reset();$("date").value=iso(TODAY);$("status").textContent="Workout saved."}).catch(fail).finally(()=>$("save").disabled=false)});
+$("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([db.dump()],{type:"application/json"}));a.download="okc-backup-"+iso(TODAY)+".json";a.click()};
+$("import").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await db.load(await f.text());$("status").textContent="Backup restored."}catch(x){$("status").textContent="That file couldn't be restored. Pick an okc-backup file."}e.target.value=""};
+$("lthr").addEventListener("change",e=>{const v=num(e.target.value);lthr=v>=120&&v<=220?v:null;zones();if(db)db.doc("settings/main").set({lthr}).catch(fail)});
+function localDB(){
+ const KEY="okc-tracker";let data={},subs=[];
+ try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ const list=c=>Object.keys(data).filter(k=>k.startsWith(c+"/")).map(k=>({id:k.slice(c.length+1),data:()=>data[k]}));
+ const snap=s=>s.path.includes("/")?s.next({exists:s.path in data,data:()=>data[s.path]}):s.next({docs:list(s.path),metadata:{fromCache:false}});
+ const commit=async change=>{const old=JSON.stringify(data);change();try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){data=JSON.parse(old);throw e}subs.forEach(snap)};
+ const sub=path=>({onSnapshot(next){const s={path,next};subs.push(s);snap(s)}});
+ return {
+  doc:p=>({...sub(p),set:v=>commit(()=>data[p]=v),update:v=>commit(()=>data[p]={...data[p],...v}),delete:()=>commit(()=>delete data[p])}),
+  collection:c=>({...sub(c),add:v=>commit(()=>data[c+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)]=v)}),
+  dump:()=>JSON.stringify(data),
+  load:t=>{const d=JSON.parse(t);if(!d||typeof d!="object"||Array.isArray(d)||!Object.keys(d).every(k=>/^(logs|checks|settings)\/[\w-]+$/.test(k)&&d[k]&&typeof d[k]=="object"))throw 0;return commit(()=>Object.assign(data,d))}
+ };
+}
+(()=>{
+ db=localDB();
+ $("save").disabled=false;renderWeek();
+ const err=()=>$("status").textContent="Your saved log can't be reached right now.";
+ const slow=setTimeout(err,10000);
+ db.collection("logs").onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(slow);$("status").textContent=""}logs=s.docs.map(d=>({...d.data(),id:d.id}));render()},err);
+ db.collection("checks").onSnapshot(s=>{checks={};s.docs.forEach(d=>checks[d.id]=d.data().done);renderWeek()},err);
+ db.doc("settings/main").onSnapshot(s=>{lthr=s.exists?s.data().lthr:null;if(document.activeElement!==$("lthr"))$("lthr").value=lthr||"";zones()},err);
+})();
+</script>
+</body>
+</html>
